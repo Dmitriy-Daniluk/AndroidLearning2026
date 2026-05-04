@@ -8,4 +8,6 @@
     <string name="status_done">Status: Done</string>
     <string name="change_status">Change status</string>
     <string name="task_name">Task name</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>

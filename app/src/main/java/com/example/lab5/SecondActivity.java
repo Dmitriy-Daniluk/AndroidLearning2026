@@ -9,6 +9,15 @@ import android.os.IBinder;
 import android.widget.Button;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.DefaultItemAnimator;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.airbnb.lottie.LottieAnimationView;
 
 public class SecondActivity extends AppCompatActivity {
 
@@ -43,13 +52,60 @@ public class SecondActivity extends AppCompatActivity {
         String taskName = getIntent().getStringExtra("task_key");
         tvTitle.setText(taskName != null ? taskName : "Задача");
 
+        RecyclerView recyclerView = findViewById(R.id.recycler_tasks);
+
+        List<String> taskList = new ArrayList<>();
+        taskList.add("Задача 1");
+        taskList.add("Задача 2");
+        taskList.add("Задача 3");
+
+        TaskAdapter adapter = new TaskAdapter(taskList);
+
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        recyclerView.setAdapter(adapter);
+
+        recyclerView.setItemAnimator(new DefaultItemAnimator());
+
         // Привязываемся к сервису
         Intent intent = new Intent(this, HomeSpaceService.class);
         bindService(intent, connection, Context.BIND_AUTO_CREATE);
 
+        LottieAnimationView anim = findViewById(R.id.lottie_status);
+
         btnChangeStatus.setOnClickListener(v -> {
             isCompleted = !isCompleted;
             String statusText = isCompleted ? "Выполнено" : "В процессе";
+
+            if (isCompleted) {
+                anim.playAnimation();
+            }
+
+            tvStatus.animate()
+                    .alpha(0f)
+                    .scaleX(0.8f)
+                    .scaleY(0.8f)
+                    .setDuration(150)
+                    .withEndAction(() -> {
+                        tvStatus.setText("Статус: " + statusText);
+                        tvStatus.setTextColor(isCompleted ? 0xFF4CAF50 : 0xFFFF9800);
+
+                        tvStatus.animate()
+                                .alpha(1f)
+                                .scaleX(1f)
+                                .scaleY(1f)
+                                .setDuration(150);
+                    });
+
+            getSupportFragmentManager()
+                    .beginTransaction()
+                    .setCustomAnimations(
+                            R.anim.slide_in_right,
+                            R.anim.slide_out_left,
+                            R.anim.slide_in_right,
+                            R.anim.slide_out_left
+                    )
+                    .replace(R.id.container, new SimpleFragment())
+                    .commit();
 
             tvStatus.setText("Статус: " + statusText);
 

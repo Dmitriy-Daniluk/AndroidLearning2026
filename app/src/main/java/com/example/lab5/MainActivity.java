@@ -13,13 +13,14 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 
 public class MainActivity extends AppCompatActivity {
 
     private HomeSpaceService mService;
     private boolean mBound = false;
 
-    // Мост для связи с Bound Service (Задание 3)
     private ServiceConnection connection = new ServiceConnection() {
         @Override
         public void onServiceConnected(ComponentName className, IBinder service) {
@@ -39,44 +40,41 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // 1. Инициализация View
         TextView textView = findViewById(R.id.first_activity_text_view);
         EditText etTaskName = findViewById(R.id.et_task_name);
         Button btnAddTask = findViewById(R.id.btn_add_task);
         Button btnGoToTasks = findViewById(R.id.btn_go_to_tasks);
 
-        // Старый переход по клику на текст
         textView.setOnClickListener(moveToNextScreen());
 
-        // 2. Добавление задачи + Автоматический запуск сервиса
+        Animation scale = AnimationUtils.loadAnimation(this, R.anim.scale_click);
+
         btnAddTask.setOnClickListener(v -> {
+            v.startAnimation(scale);
             String task = etTaskName.getText().toString();
             if (!task.isEmpty()) {
-                // Запускаем сервис и передаем задачу через Intent для мгновенного обновления
                 Intent serviceIntent = new Intent(this, HomeSpaceService.class);
                 serviceIntent.putExtra("initial_task", task);
                 ContextCompat.startForegroundService(this, serviceIntent);
 
-                // Привязываемся к сервису для дальнейшего взаимодействия
                 bindService(serviceIntent, connection, Context.BIND_AUTO_CREATE);
 
-                // Переход на экран задачи
                 Intent intent = new Intent(MainActivity.this, SecondActivity.class);
                 intent.putExtra("task_key", task);
                 startActivity(intent);
+                overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
             } else {
                 Toast.makeText(this, "Введите название задачи", Toast.LENGTH_SHORT).show();
             }
         });
 
-        // 3. Просто переход к списку задач
         btnGoToTasks.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, SecondActivity.class);
             intent.putExtra("task_key", "Просмотр текущих задач");
             startActivity(intent);
+            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
         });
 
-        // 4. Ручное управление (для требований лабы)
         findViewById(R.id.btn_start_service).setOnClickListener(v -> {
             Intent intent = new Intent(this, HomeSpaceService.class);
             ContextCompat.startForegroundService(this, intent);
@@ -109,6 +107,7 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(MainActivity.this, SecondActivity.class);
             intent.putExtra("transmittedString", "HomeSpace Activity");
             startActivity(intent);
+            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
         };
     }
 

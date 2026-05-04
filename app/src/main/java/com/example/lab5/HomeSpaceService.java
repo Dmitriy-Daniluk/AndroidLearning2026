@@ -17,7 +17,6 @@ public class HomeSpaceService extends Service {
     private final IBinder binder = new LocalBinder();
     private boolean isRunning = false;
 
-    // Класс для связи Activity с сервисом (Bound Service)
     public class LocalBinder extends Binder {
         public HomeSpaceService getService() {
             return HomeSpaceService.this;
@@ -35,27 +34,21 @@ public class HomeSpaceService extends Service {
         isRunning = true;
         createNotificationChannel();
 
-        // 1. Извлекаем название задачи, если оно было передано
         String initialTask = (intent != null) ? intent.getStringExtra("initial_task") : null;
 
-        // Формируем текст: если задача есть — пишем её, если нет — стандартную фразу
         String statusMessage = (initialTask != null)
                 ? "Мониторинг задачи: " + initialTask
                 : "Синхронизация данных...";
 
-        // 2. Создаем уведомление с актуальным текстом
         Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setContentTitle("HomeSpace Tracker")
                 .setContentText(statusMessage)
-                .setSmallIcon(android.R.drawable.stat_notify_sync) // Стандартная иконка синхронизации
-                .setOngoing(true) // Чтобы пользователь не мог смахнуть его
+                .setSmallIcon(android.R.drawable.stat_notify_sync)
+                .setOngoing(true)
                 .build();
 
-        // 3. Запуск в режиме Foreground (ID должен быть 1, как в методе updateNotification)
         startForeground(1, notification);
 
-        // 4. Имитация фоновой задачи (пункт 1 задания)
-        // Мы запускаем поток только один раз
         new Thread(() -> {
             Log.d("HomeSpaceService", "Поток мониторинга запущен");
             while (isRunning) {
@@ -70,18 +63,15 @@ public class HomeSpaceService extends Service {
             Log.d("HomeSpaceService", "Поток мониторинга остановлен");
         }).start();
 
-        // START_STICKY заставит систему пересоздать сервис, если он будет убит из-за нехватки памяти
         return START_STICKY;
     }
 
-    // Метод для получения данных из Activity (пункт 3 задания)
     public String getStatus() {
         return "Сервис работает: данные актуальны";
     }
 
     @Override
     public void onDestroy() {
-        // Завершение работы (пункт 4 задания)
         isRunning = false;
         super.onDestroy();
         Log.d("HomeSpaceService", "Сервис остановлен");
@@ -99,19 +89,17 @@ public class HomeSpaceService extends Service {
         }
     }
 
-
-    // Добавь этот метод внутрь класса HomeSpaceService
     public void updateNotification(String taskStatus) {
         Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setContentTitle("HomeSpace Tracker")
-                .setContentText(taskStatus) // Здесь будет текст о задачах
+                .setContentText(taskStatus)
                 .setSmallIcon(android.R.drawable.stat_notify_sync)
                 .setOngoing(true)
                 .build();
 
         NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (manager != null) {
-            manager.notify(1, notification); // ID должен быть таким же, как в startForeground
+            manager.notify(1, notification);
         }
     }
 }
